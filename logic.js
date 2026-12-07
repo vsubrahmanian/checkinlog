@@ -69,6 +69,7 @@
         // On by default. Settings saved before this default (sv < 2) are switched on once.
         holidayReduces: (+s.sv || 0) >= 2 ? !!s.holidayReduces : true,
         leaveReduces: old,
+        wfhDefault: s.wfhDefault === undefined ? true : !!s.wfhDefault, // unmarked weekdays show as WFH; on by default
         year: Number.isInteger(+s.year) && +s.year >= 2020 && +s.year <= 2040 ? +s.year : YEAR,
         sv: 2,
       },
@@ -87,13 +88,15 @@
     const missed = weeks.filter(w => w.state === 'missed').length;
     const planned = weeks.filter(w => w.state === 'planned').length;
     const open = n - met - missed;
+    const decided = met + missed;             // weeks already settled, to date
+    const toDate = decided ? met / decided : null;
     const needG = needAbove(n, 70), needY = needAbove(n, 50);
     const best = n ? (n - missed) / n : 1;    // the (n - x) / n score, if every open week is met
     const sofar = n ? met / n : 1;            // score if no further week were met
     const withPlan = n ? (met + planned) / n : 1; // score if every planned week happens
     const status = p => (p * 100 > 70 ? 'green' : p * 100 > 50 ? 'yellow' : 'red');
     return {
-      weeks, n, na, met, missed, planned, open, withPlan, needG, needY, best, sofar,
+      weeks, n, na, met, missed, planned, open, decided, toDate, withPlan, needG, needY, best, sofar,
       status: status(best),                   // best status still reachable
       locked: status(sofar),                  // status already secured
       planStatus: status(withPlan),

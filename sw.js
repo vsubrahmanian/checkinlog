@@ -1,5 +1,5 @@
-// Office days 2027: offline cache. Bump VERSION when any file changes.
-const VERSION = 'office-2027-v10';
+// CheckInLog: offline cache. Bump VERSION when any file changes.
+const VERSION = 'checkinlog-v13';
 const SHELL = ['./', 'index.html', 'logic.js', 'manifest.webmanifest', 'icon.svg', 'icon-192.png', 'icon-512.png'];
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(VERSION).then(c => c.addAll(SHELL)).then(() => self.skipWaiting()));

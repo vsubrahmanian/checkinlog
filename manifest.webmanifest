@@ -1,7 +1,7 @@
 {
-  "name": "Office days 2027",
-  "short_name": "Office 2027",
-  "description": "Track hybrid office days and quarterly compliance for 2027.",
+  "name": "CheckInLog",
+  "short_name": "CheckInLog",
+  "description": "Log office, WFH, holiday and leave days, and track your weekly and quarterly hybrid attendance goals.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",

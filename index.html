@@ -3,15 +3,15 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Office days</title>
+<title>CheckInLog</title>
 <meta name="theme-color" content="#00463c">
-<meta name="description" content="Track hybrid office days and quarterly compliance for 2027.">
+<meta name="description" content="Log office, WFH, holiday and leave days, and track your weekly and quarterly hybrid attendance goals.">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icon-192.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="Office 2027">
+<meta name="apple-mobile-web-app-title" content="CheckInLog">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
@@ -66,6 +66,8 @@ h1{font-size:22px;margin:0;line-height:1.1}
 main{padding:22px 0 40px}
 .iconbtn{all:unset;cursor:pointer;display:inline-flex;align-items:center;gap:6px;min-height:44px;min-width:44px;justify-content:center;border-radius:10px;color:var(--lime);font-weight:600;font-size:15px;padding:0 8px}
 .iconbtn:focus-visible{outline:2px solid #fff;outline-offset:2px}
+.iconbtn[hidden]{display:none}
+.topbtns{display:flex;align-items:center;gap:4px}
 .iconbtn.info{min-height:36px;min-width:36px;padding:0;opacity:.85}.iconbtn.info[aria-expanded=true]{opacity:1;background:rgba(0,0,0,.2)}
 .vrow{display:flex;align-items:center;gap:4px;flex-wrap:wrap}
 .sheet{position:fixed;inset:0;background:var(--bg);overflow-y:auto;z-index:8;padding-bottom:calc(env(safe-area-inset-bottom) + 40px)}
@@ -122,6 +124,7 @@ h2{font-size:20px;margin:28px 0 10px;line-height:1.15}
 .row label{font-weight:500}.row small{display:block;color:var(--mut);font-size:13px;font-weight:400}
 select,textarea{font:16px Inter,system-ui,sans-serif;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:10px;padding:8px 10px}
 select{min-height:44px}
+.row select{flex:none;min-width:5.5em;padding-right:30px}
 textarea{width:100%;min-height:110px;font-size:13px;font-family:ui-monospace,Menlo,monospace}
 input[type=checkbox]{width:24px;height:24px;accent-color:var(--o)}
 .btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
@@ -130,6 +133,8 @@ details summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;alig
 .toast{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 18px);transform:translate(-50%,140%);background:#0f1f1c;color:#fff;padding:10px 12px 10px 16px;border-radius:12px;display:flex;gap:12px;align-items:center;font-size:15px;transition:transform .2s,visibility .2s;visibility:hidden;max-width:92vw;z-index:9;box-shadow:0 8px 24px rgba(0,0,0,.25)}
 .toast.show{transform:translate(-50%,0);visibility:visible}
 .toast button{all:unset;cursor:pointer;color:var(--lime);font-weight:600;padding:8px}
+.installhelp{display:flex;gap:10px;align-items:flex-start;justify-content:space-between;margin:0 0 14px;padding:12px 14px;border-radius:12px;background:var(--card);border:1px solid var(--line);font-size:15px}
+.installhelp[hidden]{display:none}.installhelp p{margin:0}.installhelp svg{vertical-align:-3px}
 .msg{font-size:14px;margin-top:8px;color:var(--mut)}
 footer{color:var(--mut);font-size:13px;padding:0 0 calc(env(safe-area-inset-bottom) + 70px)}
 @media(max-width:520px){.score{grid-template-columns:1fr}.day{min-height:48px;font-size:11px}.day b{font-size:15px}}
@@ -140,8 +145,11 @@ footer{color:var(--mut);font-size:13px;padding:0 0 calc(env(safe-area-inset-bott
 <header>
   <div class="wrap">
     <div class="top">
-      <h1 id="h1">Office days 2027</h1>
+      <h1 id="h1">CheckInLog 2027</h1>
+      <div class="topbtns">
+      <button class="iconbtn" id="installBtn" hidden aria-label="Install on this device"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="currentColor" d="M11 3h2v9.2l3.3-3.3 1.4 1.4L12 16l-5.7-5.7 1.4-1.4 3.3 3.3zM5 18h14v2H5z"/></svg><span>Install</span></button>
       <button class="iconbtn" id="openSheet" aria-label="Settings and how it works"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="currentColor" d="M19.4 13a7.5 7.5 0 0 0 0-2l2-1.6-2-3.4-2.4 1a7.4 7.4 0 0 0-1.7-1L15 3.5h-4l-.4 2.5a7.4 7.4 0 0 0-1.7 1l-2.4-1-2 3.4L6.6 11a7.5 7.5 0 0 0 0 2l-2 1.6 2 3.4 2.4-1c.5.4 1.1.8 1.7 1l.4 2.5h4l.4-2.5c.6-.2 1.2-.6 1.7-1l2.4 1 2-3.4zM13 15.5a3.5 3.5 0 1 1 0-7 3.5 3.5 0 0 1 0 7z" transform="translate(-1 0)"/></svg><span>Settings</span></button>
+      </div>
     </div>
     <div class="tabs" id="tabs" role="tablist" aria-label="Quarter"></div>
     <div class="score">
@@ -155,10 +163,14 @@ footer{color:var(--mut);font-size:13px;padding:0 0 calc(env(safe-area-inset-bott
   </div>
 </header>
 <main class="wrap">
+  <div class="installhelp" id="installHelp" role="status" hidden>
+    <p>To install on iPhone or iPad, tap <b>Share</b> <svg viewBox="0 0 24 24" width="18" height="18" aria-label="Share icon"><path fill="currentColor" d="M12 2l4 4-1.4 1.4L13 5.8V15h-2V5.8L9.4 7.4 8 6zM5 10h4v2H7v8h10v-8h-2v-2h4v12H5z"/></svg> in Safari's toolbar, then <b>Add to Home Screen</b>.</p>
+    <button class="btn" id="installHelpClose">OK</button>
+  </div>
   <div class="quick" id="quick"></div>
   <div class="keys">
     <span><i style="background:var(--o)"></i>Office</span><span><i style="background:var(--w)"></i>WFH</span>
-    <span><i style="background:var(--l)"></i>Leave</span><span><i style="background:var(--h)"></i>Holiday</span>
+    <span><i style="background:var(--h)"></i>Holiday</span><span><i style="background:var(--l)"></i>Leave</span>
     <span>Tap a day to cycle through them</span>
   </div>
 
@@ -173,12 +185,14 @@ footer{color:var(--mut);font-size:13px;padding:0 0 calc(env(safe-area-inset-bott
   <div class="wrap sheetbody">
   <h3>Settings</h3>
   <div class="panel">
-    <div class="row"><label for="year">Calendar year<small>2027 is your policy year. Pick another to try the app out.</small></label>
+    <div class="row"><label for="year">Calendar year</label>
       <select id="year"><option>2024</option><option>2025</option><option>2026</option><option>2027</option><option>2028</option><option>2029</option><option>2030</option></select></div>
     <div class="row"><label for="req">Office days needed each week<small>Your policy says 3</small></label>
       <select id="req"><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select></div>
     <div class="row"><label for="holidayReduces">Holidays lower that week's target<small>Each weekday marked Holiday counts one day less. On by default.</small></label>
       <input type="checkbox" id="holidayReduces"></div>
+    <div class="row"><label for="wfhDefault">Unmarked weekdays count as WFH<small>Tapping a day then cycles Office, Holiday, Leave. Only office days affect your score. On by default.</small></label>
+      <input type="checkbox" id="wfhDefault"></div>
     <div class="row"><label for="leaveReduces">Leave lowers that week's target<small>Each weekday marked Leave counts one day less. Off by default.</small></label>
       <input type="checkbox" id="leaveReduces"></div>
   </div>
@@ -215,7 +229,16 @@ footer{color:var(--mut);font-size:13px;padding:0 0 calc(env(safe-area-inset-bott
 const C = window.CIL;
 let Q = C.quarters();
 const STORE = 'checkinlog-2027';
-const CYCLE = ['', 'o', 'w', 'l', 'h'];
+// Tap order. With "unmarked weekdays count as WFH" on, a blank weekday already reads as WFH.
+const CYCLE = ['', 'o', 'w', 'h', 'l'], CYCLE_WFH = ['', 'o', 'h', 'l'];
+const isWe = d => d.getDay() === 0 || d.getDay() === 6;
+const wfhDef = d => data.settings.wfhDefault && !isWe(d);
+const shown = (v, d) => (!v || v === 'w') && wfhDef(d) ? 'w' : v;   // what a day displays as
+function nextVal(cur, d) {
+  const cyc = wfhDef(d) ? CYCLE_WFH : CYCLE;
+  if (cyc === CYCLE_WFH && cur === 'w') cur = '';
+  return cyc[(cyc.indexOf(cur) + 1) % cyc.length];
+}
 const NAME = { '': 'Not set', o: 'Office', w: 'WFH', l: 'Leave', h: 'Holiday' };
 const DOW = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
 const MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
@@ -279,15 +302,15 @@ function today() { const n = new Date(); return new Date(n.getFullYear(), n.getM
 function setYear() {
   const y = data.settings.year;
   Q = C.quarters(y);
-  $('h1').textContent = `Office days ${y}`; document.title = `Office days ${y}`;
+  $('h1').textContent = `CheckInLog ${y}`; document.title = `CheckInLog ${y}`;
   renderRules();
 }
 function effToday() { const t = today(); return t < Q[0].start ? C.addDays(Q[0].start, -1) : t > Q[3].end ? Q[3].end : t; }
 function quarterOf(d) { return (Q.find(q => d >= q.start && d <= q.end) || (d < Q[0].start ? Q[0] : Q[3])).id; }
 
 function dayBtn(d, inQuarter = true) {
-  const k = C.key(d), v = data.days[k] || '';
-  const we = d.getDay() === 0 || d.getDay() === 6;
+  const k = C.key(d), v = shown(data.days[k] || '', d);
+  const we = isWe(d);
   const isToday = C.key(today()) === k, plan = v === 'o' && curT && d > curT;
   const label = plan ? 'Plan' : v ? NAME[v] : '&nbsp;';
   return `<button class="day ${v} ${plan ? 'plan' : ''} ${we ? 'we' : ''} ${isToday ? 'today' : ''}" data-k="${k}" aria-label="${DOW[d.getDay()]} ${fmt(d)}: ${plan ? 'Office (planned)' : NAME[v]}">
@@ -330,6 +353,7 @@ function render() {
   else verdict = `${badge('red')}Green and yellow are out of reach.`;
   const row = (l, k, p, st) => `<li><span>${l}</span><b>${k} of ${r.n} · ${pc1(p)}${st ? ` · ${WORD[st]}` : ''}</b></li>`;
   if (r.n) {
+    if (r.decided && !done) sub.push(`<li><span>Met to date</span><b>${r.met} of ${plural(r.decided, 'week')} so far · ${pc1(r.toDate)}</b></li>`);
     sub.push(row('Met so far', r.met, r.sofar, r.locked));
     if (!done && r.planned) sub.push(row('With your plan', r.met + r.planned, r.withPlan, r.planStatus));
     if (!done && r.open) sub.push(row('Best possible', r.n - r.missed, r.best, r.status));
@@ -366,6 +390,7 @@ function render() {
   $('year').value = data.settings.year;
   $('leaveReduces').checked = data.settings.leaveReduces;
   $('holidayReduces').checked = data.settings.holidayReduces;
+  $('wfhDefault').checked = data.settings.wfhDefault;
 }
 
 function setDay(k, v, verb) {
@@ -374,7 +399,7 @@ function setDay(k, v, verb) {
   last = { k, prev };
   save(); render();
   const d = C.fromKey(k);
-  toast(`${DOW[d.getDay()]} ${fmt(d)}: ${NAME[v]}`);
+  toast(`${DOW[d.getDay()]} ${fmt(d)}: ${NAME[shown(v, d)]}`);
 }
 function toast(text, undo = true) {
   $('toastText').textContent = text; $('undo').hidden = !undo;
@@ -384,7 +409,7 @@ function toast(text, undo = true) {
 
 document.addEventListener('click', e => {
   const day = e.target.closest('.day[data-k]');
-  if (day) { const k = day.dataset.k, cur = data.days[k] || ''; setDay(k, CYCLE[(CYCLE.indexOf(cur) + 1) % CYCLE.length]); return; }
+  if (day) { const k = day.dataset.k, cur = data.days[k] || ''; setDay(k, nextVal(cur, C.fromKey(k))); return; }
   const nb = e.target.closest('[data-na]');
   if (nb) {
     const k = nb.dataset.na, d = C.fromKey(k);
@@ -414,12 +439,13 @@ $('year').onchange = e => { data.settings.year = +e.target.value; save(); setYea
 $('req').onchange = e => { data.settings.req = +e.target.value; save(); render(); };
 $('leaveReduces').onchange = e => { data.settings.leaveReduces = e.target.checked; save(); render(); };
 $('holidayReduces').onchange = e => { data.settings.holidayReduces = e.target.checked; save(); render(); };
+$('wfhDefault').onchange = e => { data.settings.wfhDefault = e.target.checked; save(); render(); };
 
 // Data export / import
 const backup = () => JSON.stringify({ app: STORE, version: 1, exported: new Date().toISOString(), ...data }, null, 1);
 const msg = t => { $('dataMsg').textContent = t; };
 $('dl').onclick = async () => {
-  const name = `office-days-${data.settings.year}-${C.key(today())}.json`;
+  const name = `checkinlog-${data.settings.year}-${C.key(today())}.json`;
   try {
     const dls = window.claude && window.claude.use ? await window.claude.use('downloads') : null;
     if (dls) { await dls.save({ filename: name, data: backup() }); msg('Backup saved.'); return; }
@@ -462,6 +488,7 @@ $('rules').innerHTML = [
   `<b>Green</b> is above 70% (10 of 13 weeks), <b>yellow</b> above 50% (7 of 13), anything lower is <b>red</b>. Exactly 70% is yellow.`,
   `The big number is the share of weeks met so far. Office days you mark in the future are a <b>plan</b>: they show dashed and count as done only once the day has passed.`,
   (pre ? `${pre === 1 ? `Jan 1, ${y} belongs` : `Jan 1–${pre}, ${y} belong`} to the last week of Q4 ${y - 1}, so ${pre === 1 ? 'it counts' : 'they count'} there, not in Q1. ` : `Q1 ${y} starts on Jan 1. `) + `The last week of Q4 is always a full week: ${span(last.start, last.end)}${last.end.getFullYear() > y ? `, running into ${y + 1}` : ''}. Days marked there are shared with the ${y + 1} calendar, so nothing is counted twice.`,
+  `<b>Met to date</b> (under the info button) is the share of weeks decided so far that were met: finished weeks, plus this week once it's met.`,
   `Holidays lower the weekly target by default; leave doesn't. Each has its own switch in Settings, because some companies only allow holidays.`
 ].map(x => `<li>${x}</li>`).join('');
 }
@@ -478,6 +505,23 @@ try { history.scrollRestoration = 'manual'; } catch (e) {}
 requestAnimationFrame(() => setTimeout(scrollToNow, 50));
 // Refresh "today" when the app comes back to the foreground
 document.addEventListener('visibilitychange', () => { if (!document.hidden) render(); });
+
+// Install button: Android/desktop Chrome fire beforeinstallprompt; iOS has no prompt, so show how.
+const standalone = () => matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+let installEvt = null;
+if (!standalone() && isIOS) $('installBtn').hidden = false;
+window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); installEvt = e; if (!standalone()) $('installBtn').hidden = false; });
+window.addEventListener('appinstalled', () => { installEvt = null; $('installBtn').hidden = true; $('installHelp').hidden = true; });
+$('installBtn').onclick = async () => {
+  if (installEvt) {
+    installEvt.prompt();
+    try { await installEvt.userChoice; } catch (e) {}
+    installEvt = null; $('installBtn').hidden = true; return;   // Chrome fires the event again if it can be offered later
+  }
+  $('installHelp').hidden = false; $('installHelp').scrollIntoView({ block: 'nearest' });
+};
+$('installHelpClose').onclick = () => { $('installHelp').hidden = true; };
 
 if ('serviceWorker' in navigator) {
   try { navigator.serviceWorker.register('sw.js').catch(() => {}); } catch (e) {}
